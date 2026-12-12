@@ -1,0 +1,74 @@
+[
+ {
+  "file": "demo/fake-2.jpg",
+  "thumb": "demo/fake-2-t.jpg",
+  "label": "fake",
+  "video": false
+ },
+ {
+  "file": "demo/real-8.jpg",
+  "thumb": "demo/real-8-t.jpg",
+  "label": "real",
+  "video": false
+ },
+ {
+  "file": "demo/real-11.mp4",
+  "thumb": "demo/real-11-t.jpg",
+  "label": "real",
+  "video": true
+ },
+ {
+  "file": "demo/fake-1.jpg",
+  "thumb": "demo/fake-1-t.jpg",
+  "label": "fake",
+  "video": false
+ },
+ {
+  "file": "demo/real-7.jpg",
+  "thumb": "demo/real-7-t.jpg",
+  "label": "real",
+  "video": false
+ },
+ {
+  "file": "demo/fake-12.mp4",
+  "thumb": "demo/fake-12-t.jpg",
+  "label": "fake",
+  "video": true
+ },
+ {
+  "file": "demo/fake-5.jpg",
+  "thumb": "demo/fake-5-t.jpg",
+  "label": "fake",
+  "video": false
+ },
+ {
+  "file": "demo/fake-6.jpg",
+  "thumb": "demo/fake-6-t.jpg",
+  "label": "fake",
+  "video": false
+ },
+ {
+  "file": "demo/fake-3.jpg",
+  "thumb": "demo/fake-3-t.jpg",
+  "label": "fake",
+  "video": false
+ },
+ {
+  "file": "demo/real-9.jpg",
+  "thumb": "demo/real-9-t.jpg",
+  "label": "real",
+  "video": false
+ },
+ {
+  "file": "demo/real-10.jpg",
+  "thumb": "demo/real-10-t.jpg",
+  "label": "real",
+  "video": false
+ },
+ {
+  "file": "demo/fake-4.jpg",
+  "thumb": "demo/fake-4-t.jpg",
+  "label": "fake",
+  "video": false
+ }
+]

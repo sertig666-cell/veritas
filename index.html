@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veritas — перевірка фото й відео на ШІ та deepfake</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2335d0e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230b0d14'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Veritas — веб-застосунок для перевірки фото й відео на ШІ-генерацію та deepfake. Користувач перетягує файл і отримує ймовірність генерації, вердикт з поясненням, карти ELA, шуму, спектра та ділянок підозри. Темний інтерфейс з шкалою вердикту та сторінкою точності на тестових наборах.">
+<meta name="theme-color" content="#0a0c13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<header class="topbar">
+  <div class="brand" data-go="check">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#35d0e6"/></linearGradient></defs><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="url(#lg)"/><path d="M9 16s2.8-5 7-5 7 5 7 5-2.8 5-7 5-7-5-7-5z" fill="#0b0d14"/><circle cx="16" cy="16" r="2.4" fill="url(#lg)"/></svg>
+    <div><div class="brand-name">Veritas</div><div class="brand-sub">детектор ШІ-контенту та deepfake</div></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-go="check">Перевірка</button>
+    <button class="tab" data-go="bench">Точність</button>
+    <button class="tab" data-go="how">Як це працює</button>
+  </nav>
+  <button class="btn hidden" id="installBtn" title="Встановити як застосунок"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>Встановити</button>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">Завантаження моделей…</span></div>
+</header>
+
+<main>
+<!-- ======================= CHECK ======================= -->
+<section id="page-check" class="page active">
+  <div id="hero" class="hero">
+    <h1>Справжнє чи <span class="grad">згенероване</span>?</h1>
+    <p class="lead">Завантажте фото або коротке відео — отримайте оцінку, чи створено його ШІ або змінено,
+      і пояснення, що саме викликало підозру. Якщо система не впевнена — вона так і скаже.
+      Усе працює у вашому браузері: файли нікуди не відправляються.</p>
+    <label id="drop" class="drop">
+      <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+      <div class="drop-inner">
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        </div>
+        <div class="drop-title">Перетягніть файли сюди</div>
+        <div class="drop-sub">або <span class="link">оберіть на комп'ютері</span> · можна вставити з буфера <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
+        <div class="drop-formats">JPG · PNG · WEBP · HEIC · MP4 · MOV · WEBM — до 100 МБ</div>
+      </div>
+    </label>
+
+    <div class="demo">
+      <div class="demo-head">
+        <div>
+          <h3>Демо-набір</h3>
+          <p>Файли з нашого тестового набору. Спробуйте вгадати самі, а потім перевірте.</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="revealLabels"><span></span>Показати відповіді</label>
+      </div>
+      <div id="samples" class="samples"></div>
+    </div>
+  </div>
+
+  <div id="workspace" class="workspace hidden">
+    <aside class="history">
+      <div class="history-head">
+        <span>Перевірені файли</span>
+        <button class="icon-btn" id="addMore" title="Додати файли">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <button class="ghost-btn" id="backHome">← На головну</button>
+    </aside>
+
+    <div class="result" id="result"></div>
+  </div>
+</section>
+
+<!-- ======================= BENCH ======================= -->
+<section id="page-bench" class="page">
+  <div class="page-head">
+    <div>
+      <h2>Точність на тестових наборах</h2>
+      <p class="muted" id="benchDesc"></p>
+    </div>
+    <div class="f-filter" id="benchSets" style="margin:0"></div>
+  </div>
+  <div id="bench"></div>
+</section>
+
+<!-- ======================= HOW ======================= -->
+<section id="page-how" class="page">
+  <div class="page-head"><div>
+    <h2>Як це працює</h2>
+    <p class="muted">Ми не навчали модель з нуля: поєднуємо відкриті нейромережі-класифікатори з класичною цифровою криміналістикою.</p>
+  </div></div>
+  <div class="pipeline">
+    <div class="step"><div class="step-n">1</div><h4>Метадані</h4><p>EXIF камери, XMP, PNG-поля генераторів (Stable Diffusion, ComfyUI), підписи Midjourney/DALL·E/Firefly, Content Credentials (C2PA), теги контейнера відео.</p><span class="tag">прямий доказ, якщо знайдено</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-n">2</div><h4>Ансамбль нейромереж</h4><p>Дві відкриті моделі різних архітектур (SwinV2 і SigLIP) оцінюють ймовірність генерації. Зважене середнє 70/30.</p><span class="tag">основний сигнал</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-n">3</div><h4>Криміналістика</h4><p>ELA (похибка стиснення), FFT-спектр (сліди апсемплінгу), карта шуму сенсора, карта підозрілих ділянок по фрагментах.</p><span class="tag">пояснення та підказки</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="step-n">4</div><h4>Вердикт з невизначеністю</h4><p>Оцінка 30–70% або протилежні відповіді моделей → «Не впевнений». Для відео — аналіз 12 кадрів і стабільності в часі.</p><span class="tag">чесність понад усе</span></div>
+  </div>
+
+  <div class="how-grid">
+    <div class="card">
+      <h4>Три вердикти</h4>
+      <div class="legend-row"><span class="vbadge real"><i></i>Ймовірно справжнє</span><span class="muted">оцінка &lt; 30%, моделі згодні</span></div>
+      <div class="legend-row"><span class="vbadge uncertain"><i></i>Не впевнений</span><span class="muted">30–70% або моделі суперечать</span></div>
+      <div class="legend-row"><span class="vbadge fake"><i></i>Ймовірно ШІ</span><span class="muted">оцінка &gt; 70% або слід ШІ в метаданих</span></div>
+    </div>
+    <div class="card">
+      <h4>Обмеження</h4>
+      <ul class="plain">
+        <li>Детектори відстають від нових генераторів — нові моделі можуть не розпізнаватися.</li>
+        <li>Сильне стиснення (месенджери, скріншоти) знищує частину слідів.</li>
+        <li>Фото з «б'юті-фільтрами» інколи виглядають для моделей як згенеровані.</li>
+        <li>Відсутність EXIF — нейтральний сигнал: соцмережі видаляють метадані.</li>
+        <li>Результат — підказка для людини, а не вирок. Перевіряйте першоджерело.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Використані моделі</h4>
+      <div id="modelList" class="model-list"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="lib/ort.wasm.min.js"></script>
+<script src="lib/exifr.umd.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

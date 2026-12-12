@@ -1,0 +1,69 @@
+{
+ "models": [
+  {
+   "id": "fr",
+   "title": "Community Forensics Frontier",
+   "arch": "ViT-S/384",
+   "repo": "Thermostatic/community-forensics-frontier-detector-2026-08",
+   "files": [
+    "frontier-0.wasm",
+    "frontier-1.wasm",
+    "frontier-2.wasm"
+   ],
+   "size": 384,
+   "short": 440,
+   "resize": "crop",
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "output": "logit",
+   "bias": -0.7403357915937764,
+   "coef": 0.3342902155549216,
+   "bytes": 43778110,
+   "weight": 0.72
+  },
+  {
+   "id": "at",
+   "title": "AI vs Human",
+   "arch": "SigLIP (int8)",
+   "repo": "Ateeqq/ai-vs-human-image-detector",
+   "files": [
+    "siglip-0.wasm",
+    "siglip-1.wasm",
+    "siglip-2.wasm",
+    "siglip-3.wasm",
+    "siglip-4.wasm"
+   ],
+   "size": 224,
+   "resize": "squash",
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "output": "softmax",
+   "fake_index": 0,
+   "coef": 0.12895570008988877,
+   "bytes": 86476821,
+   "weight": 0.28
+  }
+ ],
+ "intercept": 0.23970801080715465,
+ "disagree": 1.01,
+ "band": [
+  0.3,
+  0.7
+ ]
+}
